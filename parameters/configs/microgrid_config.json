@@ -1,0 +1,49 @@
+{
+  "system_id": "GRIDFLOWX-MICROGRID-12V",
+  "project_name": "GridFlowX AI Smart Microgrid Simulation Platform",
+  "version": "3.0.0",
+  "target_environment": "MATLAB R2024b / R2023b / R2022b",
+  "simulation_settings": {
+    "solver": "ode23t",
+    "solver_type": "Variable-step",
+    "stop_time_sec": 86400,
+    "max_step_size_sec": 1.0,
+    "min_step_size_sec": 1e-6,
+    "relative_tolerance": 1e-4,
+    "absolute_tolerance": 1e-6,
+    "sample_time_sensors_sec": 0.001
+  },
+  "microgrid_ratings": {
+    "nominal_bus_voltage_v": 12.0,
+    "bus_undervoltage_trip_v": 10.5,
+    "bus_overvoltage_trip_v": 14.8,
+    "max_continuous_current_a": 10.0,
+    "pv_peak_capacity_w": 20.0,
+    "battery_energy_wh": 128.0,
+    "battery_capacity_ah": 10.0,
+    "grid_rectifier_rating_w": 150.0
+  },
+  "load_tiers": {
+    "tier_1_critical_w": 10.0,
+    "tier_2_important_w": 18.0,
+    "tier_3_flexible_w": 35.0
+  },
+  "stateflow_shedding_thresholds": {
+    "tier_3_shed_soc_percent": 30.0,
+    "tier_2_shed_soc_percent": 40.0,
+    "tier_recovery_hysteresis_soc_percent": 50.0,
+    "heatsink_warn_temp_c": 70.0,
+    "heatsink_trip_temp_c": 85.0
+  },
+  "economic_tariffs_inr_per_kwh": {
+    "off_peak_rate": 4.50,
+    "standard_rate": 6.50,
+    "peak_rate": 9.80
+  },
+  "multi_objective_weights": {
+    "cost_weight_w1": 0.45,
+    "battery_health_weight_w2": 0.35,
+    "load_shed_penalty_weight_w3": 0.20,
+    "safety_violation_multiplier": 10000.0
+  }
+}

@@ -1,0 +1,56 @@
+# =============================================================================
+# MATLAB & Simulink Professional .gitignore (R2022b - R2024b)
+# =============================================================================
+
+# Autosaves, Editor Backups & Recovery
+*.asv
+*.m~
+*.slx.autosave
+*.mdl.autosave
+*.bak
+*.tmp
+*.orig
+
+# Simulink Cache, Code Generation & Build Artifacts
+cache/
+slprj/
+codegen/
+*.slxc
+*.dmr
+*.mex*
+*.p
+*.mexw64
+*.mexa64
+*.mexmaci64
+
+# MATLAB Project Private Settings & Checkpoints
+.SimulinkProject/
+_SimulinkProject/
+*.prj.bak
+resources/project/Root.type.Files/
+resources/project/*/*/
+
+# Test Manager & Coverage Temporary Logs
+results/logs/*.mat
+results/logs/*.csv
+!results/logs/.gitkeep
+!results/figures/*.png
+!results/figures/.gitkeep
+*.cov
+*.mldatx.autosave
+TestResult*.xml
+
+# Proteus Local User Workspaces
+*.workspace
+*.pdsbak
+
+# MATLAB Crash Dumps & Profiler Dumps
+matlab_crash_dump.*
+profile_results/
+html/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

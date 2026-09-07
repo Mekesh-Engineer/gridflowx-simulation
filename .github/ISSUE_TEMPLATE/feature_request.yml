@@ -1,0 +1,27 @@
+name: 🚀 Feature Request
+description: Propose a new subsystem, control algorithm, or battery degradation model.
+title: "[FEATURE]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: We welcome proposals for expanding the GridFlowX simulation framework!
+  - type: textarea
+    id: problem_statement
+    attributes:
+      label: Is your feature request related to a problem or research need?
+      description: A clear description of what challenge or experiment this feature addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: Proposed Solution & Mathematical Model
+      description: Describe the subsystem, block library additions, or governing equations.
+    validations:
+      required: true
+  - type: textarea
+    id: verification_plan
+    attributes:
+      label: Verification & Test Plan
+      description: How should this new feature be tested in Simulink Test or MATLAB unit tests?

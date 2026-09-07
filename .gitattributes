@@ -1,0 +1,31 @@
+# =============================================================================
+# MATLAB & Simulink Professional .gitattributes
+# Configured for MathWorks mlAutoMerge and 3-Way Binary Comparison Tools
+# =============================================================================
+
+# Simulink Models, Libraries & Subsystems
+*.slx binary merge=mlAutoMerge
+*.mdl binary merge=mlAutoMerge
+*.slmx binary merge=mlAutoMerge
+
+# Simulink Data Dictionaries & Requirements
+*.sldd binary merge=mlAutoMerge
+*.slreqx binary merge=mlAutoMerge
+*.mldatx binary merge=mlAutoMerge
+
+# MATLAB Binary Data & MEX
+*.mat binary
+*.fig binary
+*.mexw64 binary
+*.mexa64 binary
+*.mexmaci64 binary
+
+# Plain Text & Source Code (Force LF Line Endings)
+*.m text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.csv text eol=lf
+*.txt text eol=lf
+*.xml text eol=lf

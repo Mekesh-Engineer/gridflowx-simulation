@@ -1,0 +1,40 @@
+name: 🐛 Bug Report
+description: Report an issue, algebraic loop, or numerical convergence problem in the simulation.
+title: "[BUG]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report an issue with the GridFlowX simulation platform!
+  - type: input
+    id: matlab_version
+    attributes:
+      label: MATLAB & Simulink Version
+      description: What version of MATLAB and Simulink are you running?
+      placeholder: "e.g., MATLAB R2024b (Update 1), Simscape Electrical 24.2"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: steps_to_reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Exactly how can we reproduce this behavior?
+      placeholder: |
+        1. Run 'startup'
+        2. Execute 'run_scenario_cloudy_monsoon'
+        3. Observe solver error at t = 43200s
+    validations:
+      required: true
+  - type: textarea
+    id: error_log
+    attributes:
+      label: Relevant Log / Console Output
+      description: Paste any error messages from the MATLAB Command Window or Simulink Diagnostic Viewer.
+      render: matlab
