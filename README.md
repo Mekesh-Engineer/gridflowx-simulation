@@ -50,14 +50,13 @@
 
 ```mermaid
 flowchart TD
-    %% Global Styling Classes
-    classDef powerSource fill:#f8fafc,stroke:#0284c7,stroke-width:2px,color:#0369a1,font-weight:bold;
-    classDef relayNode fill:#ffffff,stroke:#059669,stroke-width:1.5px,color:#065f46,font-weight:600;
-    classDef busNode fill:#f1f5f9,stroke:#0f172a,stroke-width:3px,color:#0f172a,font-weight:bold;
-    classDef loadNode fill:#fdf2f8,stroke:#db2777,stroke-width:1.5px,color:#9d174d,font-weight:600;
-    classDef sensorNode fill:#f0fdf4,stroke:#16a34a,stroke-width:1.5px,color:#15803d,font-weight:600;
-    classDef ctrlNode fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1d4ed8,font-weight:bold;
-    classDef algoNode fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#854d0e,font-weight:600;
+    classDef powerSource fill:#f8fafc,stroke:#0284c7,stroke-width:2px,color:#0369a1;
+    classDef relayNode fill:#ffffff,stroke:#059669,stroke-width:1.5px,color:#065f46;
+    classDef busNode fill:#f1f5f9,stroke:#0f172a,stroke-width:3px,color:#0f172a;
+    classDef loadNode fill:#fdf2f8,stroke:#db2777,stroke-width:1.5px,color:#9d174d;
+    classDef sensorNode fill:#f0fdf4,stroke:#16a34a,stroke-width:1.5px,color:#15803d;
+    classDef ctrlNode fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1d4ed8;
+    classDef algoNode fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#854d0e;
 
     subgraph PHYSICAL_DOMAIN ["⚡ 1. PHYSICAL POWER DOMAIN (Simscape Electrical / Proteus SPICE)"]
         direction TB
@@ -78,21 +77,21 @@ flowchart TD
 
         subgraph LOADS ["3-Tier Prioritized Dynamic Load Bank"]
             T1["🔴 Tier 1: Critical Load (10W)<br/>R1 = 14.4 Ω · MCU, Comms & Sensors<br/><b>Zero Outage Priority (Always ON)</b>"]:::loadNode
-            T2["🟡 Tier 2: Important Load (18W)<br/>R2 = 8.0 Ω · Fans & Telemetry<br/><b>Shed when SoC < 40%</b>"]:::loadNode
-            T3["🟢 Tier 3: Flexible Load (35W)<br/>R3 = 4.11 Ω · Auxiliary & Heating<br/><b>Shed when SoC < 30% / Peak Tariff</b>"]:::loadNode
+            T2["🟡 Tier 2: Important Load (18W)<br/>R2 = 8.0 Ω · Fans & Telemetry<br/><b>Shed when SoC &lt; 40%</b>"]:::loadNode
+            T3["🟢 Tier 3: Flexible Load (35W)<br/>R3 = 4.11 Ω · Auxiliary & Heating<br/><b>Shed when SoC &lt; 30% or Peak Tariff</b>"]:::loadNode
         end
 
-        PV -->|Simscape Current I_pv| RL_SOLAR
-        GRID -->|Rectified DC Infeed| RL_GRID
-        BAT <-->|Bidirectional I_bat| RL_BAT
+        PV -->|"Simscape Current I_pv"| RL_SOLAR
+        GRID -->|"Rectified DC Infeed"| RL_GRID
+        BAT <-->|"Bidirectional I_bat"| RL_BAT
 
-        RL_SOLAR -->|Power Infeed| DC_BUS
-        RL_GRID -->|Power Infeed| DC_BUS
-        RL_BAT <-->|Charge / Discharge| DC_BUS
+        RL_SOLAR -->|"Solar Power Infeed"| DC_BUS
+        RL_GRID -->|"Grid Power Infeed"| DC_BUS
+        RL_BAT <-->|"Battery Charge / Discharge"| DC_BUS
 
-        DC_BUS -->|Continuous Supply| T1
-        DC_BUS -->|Controlled Switch| T2
-        DC_BUS -->|Controlled Switch| T3
+        DC_BUS -->|"Continuous Supply"| T1
+        DC_BUS -->|"Controlled Switch"| T2
+        DC_BUS -->|"Controlled Switch"| T3
     end
 
     subgraph SENSING_DOMAIN ["🔍 2. SENSING, TRANSDUCTION & ADC QUANTIZATION DOMAIN"]
@@ -107,29 +106,29 @@ flowchart TD
         S_TEMP --> ADC_BLK
     end
 
-    PHYSICAL_DOMAIN ==>|Analog Potentials, Currents & Temperature| SENSING_DOMAIN
+    DC_BUS ==>|"Analog Voltages, Currents & Temperatures"| SENSING_DOMAIN
 
     subgraph CONTROL_DOMAIN ["🧠 3. SUPERVISORY CONTROL & ANALYTICS DOMAIN (Stateflow / Simulink)"]
         direction TB
 
         subgraph STATEFLOW ["Stateflow 3-Tier Supervisory FSM"]
-            FSM_CORE["⚙️ 4-State Priority Controller<br/>• State 1: Normal (T1, T2, T3 Active)<br/>• State 2: Shed Tier 3 (SoC < 30% or Peak)<br/>• State 3: Shed Tier 2 & 3 (SoC < 40%)<br/>• State 4: Emergency Failsafe Trip (T ≥ 85°C)<br/>• 10% SoC Hysteresis Recovery (SoC ≥ 50%)"]:::ctrlNode
+            FSM_CORE["⚙️ 4-State Priority Controller<br/>• State 1: Normal (T1, T2, T3 Active)<br/>• State 2: Shed Tier 3 (SoC &lt; 30% or Peak)<br/>• State 3: Shed Tier 2 & 3 (SoC &lt; 40%)<br/>• State 4: Emergency Failsafe Trip (T &ge; 85°C)<br/>• 10% SoC Hysteresis Recovery (SoC &ge; 50%)"]:::ctrlNode
         end
 
         subgraph ALGORITHMS ["Real-Time Mathematical Analytics Engines"]
-            CC_EST["🔋 Discrete Coulomb Counter<br/>SoC(t) = SoC_0 - ∫(η * I_bat / Q_nom) dt<br/>Dual Efficiency: η_chg=0.96, η_dis=0.99"]:::algoNode
+            CC_EST["🔋 Discrete Coulomb Counter<br/>SoC(t) = SoC_0 - ∫(η &times; I_bat / Q_nom) dt<br/>Dual Efficiency: η_chg=0.96, η_dis=0.99"]:::algoNode
             RAINFLOW["📉 ASTM E1049-85 Rainflow Engine<br/>Cycle Counting & S_DoD, S_T, S_SoC<br/>Capacity Degradation: ΔSoH Tracking"]:::algoNode
-            TOD_EVAL["💰 Time-of-Day Economic Evaluator<br/>Off-Peak: ₹4.50 · Standard: ₹6.50 · Peak: ₹9.80<br/>Penalty J(t) = w1*Cost + w2*ΔSoH + w3*Pshed"]:::algoNode
+            TOD_EVAL["💰 Time-of-Day Economic Evaluator<br/>Off-Peak: ₹4.50 · Standard: ₹6.50 · Peak: ₹9.80<br/>Penalty J(t) = w1&times;Cost + w2&times;ΔSoH + w3&times;Pshed"]:::algoNode
         end
 
-        CC_EST -->|Real-Time SoC%| FSM_CORE
-        FSM_CORE -->|Relay State History| RAINFLOW
-        FSM_CORE -->|Grid Import Power| TOD_EVAL
+        CC_EST -->|"Real-Time SoC (%)"| FSM_CORE
+        FSM_CORE -->|"Relay State History"| RAINFLOW
+        FSM_CORE -->|"Grid Import Power"| TOD_EVAL
     end
 
-    ADC_BLK ==>|Discrete Telemetry Bus [V_bus, I_solar, I_bat, I_grid, T]| CONTROL_DOMAIN
+    ADC_BLK ==>|"Discrete Telemetry Bus: V_bus, I_pv, I_bat, I_grid, T"| CONTROL_DOMAIN
 
-    CONTROL_DOMAIN ==>|Digital Actuator Command Bus [Relay_Cmd_T1..T3, Relay_Solar, Relay_Grid]| SWITCHING
+    FSM_CORE ==>|"Digital Actuator Commands: Relay_T1..T3, Solar, Grid"| SWITCHING
 ```
 
 ---
@@ -138,7 +137,7 @@ flowchart TD
 
 ```mermaid
 stateDiagram-v2
-    [*] --> STATE_NORMAL : Power-On Initialization (SoC ≥ 50%)
+    [*] --> STATE_NORMAL : Power-On Initialization (SoC &ge; 50%)
 
     state "🟢 State 1: Normal Operation" as STATE_NORMAL
     STATE_NORMAL : • Relay T1: ON (10W Critical)
@@ -161,18 +160,18 @@ stateDiagram-v2
     state "🔴 State 4: Emergency Failsafe Trip" as STATE_EMERGENCY
     STATE_EMERGENCY : • All Relays: FORCED OFF (0W)
     STATE_EMERGENCY : • Complete Microgrid Isolation
-    STATE_EMERGENCY : • Latency: < 10 ms (Sub-10µs Hardware INT2)
+    STATE_EMERGENCY : • Latency: &lt; 10 ms (Sub-10µs Hardware INT2)
 
-    STATE_NORMAL --> STATE_SHED_T3 : [SoC < 30% || (Peak Tariff && Bat Low)]
-    STATE_SHED_T3 --> STATE_SHED_T2 : [SoC < 40% && Solar Output Insufficient]
-    STATE_SHED_T2 --> STATE_SHED_T3 : [SoC ≥ 45% (Partial Reconnect Gate)]
-    STATE_SHED_T3 --> STATE_NORMAL : [SoC ≥ 50% (Full 10% Hysteresis Recovery)]
+    STATE_NORMAL --> STATE_SHED_T3 : SoC &lt; 30% or (Peak Tariff and Low Battery)
+    STATE_SHED_T3 --> STATE_SHED_T2 : SoC &lt; 40% and Solar Output Insufficient
+    STATE_SHED_T2 --> STATE_SHED_T3 : SoC &ge; 45% (Partial Reconnect Gate)
+    STATE_SHED_T3 --> STATE_NORMAL : SoC &ge; 50% (Full 10% Hysteresis Recovery)
 
-    STATE_NORMAL --> STATE_EMERGENCY : [T_heatsink ≥ 85°C || V_bus < 10.5V || E-Stop]
-    STATE_SHED_T3 --> STATE_EMERGENCY : [T_heatsink ≥ 85°C || V_bus < 10.5V || E-Stop]
-    STATE_SHED_T2 --> STATE_EMERGENCY : [T_heatsink ≥ 85°C || V_bus < 10.5V || E-Stop]
+    STATE_NORMAL --> STATE_EMERGENCY : T_heatsink &ge; 85°C or V_bus &lt; 10.5V or E-Stop
+    STATE_SHED_T3 --> STATE_EMERGENCY : T_heatsink &ge; 85°C or V_bus &lt; 10.5V or E-Stop
+    STATE_SHED_T2 --> STATE_EMERGENCY : T_heatsink &ge; 85°C or V_bus &lt; 10.5V or E-Stop
 
-    STATE_EMERGENCY --> STATE_NORMAL : [Manual Reset && T_heatsink < 60°C && V_bus Normal]
+    STATE_EMERGENCY --> STATE_NORMAL : Manual Reset and T_heatsink &lt; 60°C and V_bus Normal
 ```
 
 ---
@@ -338,10 +337,9 @@ simulation/
 
 ```mermaid
 flowchart LR
-    classDef stageBox fill:#ffffff,stroke:#1e293b,stroke-width:2px,color:#0f172a,font-weight:bold;
-    classDef stepNode fill:#f8fafc,stroke:#3b82f6,stroke-width:1.5px,color:#1e40af,font-weight:600;
-    classDef qaNode fill:#f0fdf4,stroke:#16a34a,stroke-width:1.5px,color:#166534,font-weight:600;
-    classDef outNode fill:#fdf4ff,stroke:#a855f7,stroke-width:1.5px,color:#6b21a8,font-weight:600;
+    classDef stepNode fill:#f8fafc,stroke:#3b82f6,stroke-width:1.5px,color:#1e40af;
+    classDef qaNode fill:#f0fdf4,stroke:#16a34a,stroke-width:1.5px,color:#166534;
+    classDef outNode fill:#fdf4ff,stroke:#a855f7,stroke-width:1.5px,color:#6b21a8;
 
     subgraph STAGE1 ["1. INITIALIZATION & DATA INGESTION"]
         direction TB
@@ -371,10 +369,11 @@ flowchart LR
         D1 --> D2
     end
 
-    STAGE1 ==> STAGE2
-    STAGE1 -.-> STAGE3
-    STAGE2 ==> STAGE4
-    STAGE3 -.-> STAGE4
+    A3 ==> B1
+    A3 -.-> C1
+    B1 ==> D1
+    B2 ==> D1
+    C2 -.-> D1
 ```
 
 ---
@@ -422,10 +421,10 @@ run_scenario_sunny_day
 
 ```mermaid
 flowchart TD
-    classDef proteusBox fill:#f0fdfa,stroke:#0d9488,stroke-width:2px,color:#115e59,font-weight:600;
-    classDef simulinkBox fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e40af,font-weight:600;
-    classDef compBox fill:#ffffff,stroke:#0f172a,stroke-width:2px,color:#0f172a,font-weight:bold;
-    classDef metricNode fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#334155,font-weight:600;
+    classDef proteusBox fill:#f0fdfa,stroke:#0d9488,stroke-width:2px,color:#115e59;
+    classDef simulinkBox fill:#eff6ff,stroke:#2563eb,stroke-width:2px,color:#1e40af;
+    classDef compBox fill:#ffffff,stroke:#0f172a,stroke-width:2px,color:#0f172a;
+    classDef metricNode fill:#f8fafc,stroke:#64748b,stroke-width:1.5px,color:#334155;
 
     subgraph PROTEUS_DOMAIN ["🔬 PROTEUS 9 SPICE & FIRMWARE DOMAIN"]
         direction TB
@@ -445,20 +444,20 @@ flowchart TD
 
     subgraph CORRELATION ["⚖️ QUANTITATIVE DISCREPANCY COMPARISON MATRIX"]
         direction TB
-        EQ["$$\text{Error (\%)} = \left\vert\frac{\text{Proteus Measured} - \text{Simulink Predicted}}{\text{Simulink Predicted}}\right\vert\times 100\%$$<br/><b>Acceptance Criteria Threshold: Error < 5.0%</b>"]:::compBox
+        EQ["<b>Discrepancy Error Formula:</b><br/>Error (%) = |(Proteus - Simulink) / Simulink| &times; 100%<br/><b>Acceptance Criteria Threshold: Error &lt; 5.0%</b>"]:::compBox
         
         subgraph METRICS ["Validated Performance Metrics"]
             M1["✅ Solar MPP Voltage: 0.00% Error (Exact 17.20V)"]:::metricNode
             M2["✅ Battery Cutoff: 0.86% Error (11.50V vs 11.60V)"]:::metricNode
             M3["✅ Voltage Divider: 0.00% Error (0.250 Attenuation)"]:::metricNode
             M4["✅ Rectified Bus Peak: 1.48% Error (15.80V vs 15.57V)"]:::metricNode
-            M5["✅ Emergency Latency: < 10µs Hardware / < 10ms Model"]:::metricNode
+            M5["✅ Emergency Latency: &lt; 10µs Hardware / &lt; 10ms Model"]:::metricNode
         end
         EQ --> METRICS
     end
 
-    PROTEUS_DOMAIN ==> CORRELATION
-    SIMULINK_DOMAIN ==> CORRELATION
+    P3 ==> EQ
+    S3 ==> EQ
 ```
 
 ---
