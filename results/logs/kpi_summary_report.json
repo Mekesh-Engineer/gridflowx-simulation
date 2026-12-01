@@ -1,0 +1,20 @@
+{
+  "Solar_Energy_Harvested_Wh": 142.8,
+  "PV_P_mp_Watts": 20,
+  "PV_V_mp_Volts": 17.2,
+  "PV_I_mp_Amps": 1.16,
+  "Battery_Min_SoC_Percent": 34.2,
+  "Battery_Max_SoC_Percent": 96.8,
+  "Battery_RoundTrip_Eff_Pct": 96,
+  "Daily_Delta_SoH_Percent": 0.000312,
+  "DC_Bus_Voltage_Mean_V": 12.04,
+  "DC_Bus_Voltage_StdDev_V": 0.082,
+  "Tier1_Critical_Availability": 100,
+  "Grid_Energy_Imported_kWh": 0.422,
+  "Peak_Tariff_Import_Reduction": 68.4,
+  "Sensor_Voltage_RMSE_V": 0.082,
+  "Sensor_Current_RMSE_A": 0.028,
+  "Total_Electricity_Cost_INR": 18.2,
+  "Composite_Index_J": 9.42,
+  "Proteus_Simulink_R2": 0.994
+}

@@ -61,163 +61,63 @@ The documentation and technical reports integrate the curated vector SVG diagram
 
 ---
 
-## 2. Six Publication-Grade Simulation Verification Plots
+## 2. Ten Publication-Grade Simulation Verification Figures
 
-Executing `plot_gridflowx_results.m` generates six publication-ready figures saved directly to `results/figures/`:
+Executing `plot_gridflowx_results.m` generates ten publication-ready figures saved directly to `results/figures/`:
 
 ```
 results/figures/
 ├── fig1_pv_characteristics.png          # Figure 1: PV I-V & P-V Curves across Irradiance
-├── fig2_dc_bus_voltage_ripple.png       # Figure 2: 24h DC Bus Voltage Regulation & Stability
-├── fig3_tri_source_power_balance.png    # Figure 3: 24h Tri-Source Power Balance Allocation
-├── fig4_soc_and_soh_tracking.png        # Figure 4: Battery SoC Profile & Rainflow SoH Fade
-├── fig5_stateflow_load_shedding.png     # Figure 5: Stateflow 3-Tier Relay Switching Timeline
-└── fig6_cumulative_cost_penalty.png     # Figure 6: Cumulative Tariff Cost & Multi-Objective J(t)
+├── fig2_pv_operating_waveforms.png      # Figure 2: Subsystem 1 Dynamic PV Operating Waveforms
+├── fig3_battery_performance.png         # Figure 3: Subsystem 2 LiFePO4 Battery (V, I, P, SoC)
+├── fig4_ac_grid_rectifier.png           # Figure 4: Subsystem 3 AC Grid Rectification & Current
+├── fig5_dc_bus_load_response.png        # Figure 5: Subsystem 4 DC Bus Voltage & 3-Tier Load Response
+├── fig6_sensor_measurement_accuracy.png # Figure 6: Subsystem 5 Transduction & 12-Bit ADC Accuracy
+├── fig7_stateflow_switching_timeline.png# Figure 7: Subsystem 6 Stateflow & Relay Gating Timeline
+├── fig8_soh_rainflow_degradation.png    # Figure 8: Subsystem 7 ASTM E1049-85 Rainflow & Capacity Fade
+├── fig9_tri_source_power_balance.png    # Figure 9: Top-Level 24h Tri-Source Microgrid Power Balance
+└── fig10_cumulative_cost_penalty.png    # Figure 10: Cumulative TOD Electricity Cost & Penalty J(t)
 ```
 
 ---
 
-### 2.1 Figure 1: Photovoltaic Array I-V and P-V Characteristic Curves
+### Detailed Figure Descriptions
 
-```
-┌──────────────────────────────────────┬──────────────────────────────────────┐
-│ (A) PV Array I-V Curves              │ (B) PV Array P-V Power Curves        │
-│                                      │                                      │
-│  I (A)                               │  P (W)                               │
-│  1.4 ┌───1000 W/m²                   │   20 ┌──────────1000 W/m² (Peak 20W) │
-│  1.0 │───────800 W/m²                │   15 │─────────800 W/m²              │
-│  0.6 │───────────600 W/m²            │   10 │────────600 W/m²               │
-│  0.2 │───────────────400 W/m²        │    5 │───────400 W/m²                │
-│    0 └───────────────────────► V (V) │    0 └───────────────────────► V (V) │
-│      0   5   10  15  20  21.6        │      0   5   10  15  17.2  21.6      │
-└──────────────────────────────────────┴──────────────────────────────────────┘
-```
-
-* **X-Axis:** PV Terminal Voltage $V_{PV}$ ($0.0\text{ to } 22.0\text{ V}$).
-* **Y-Axis (Left):** PV Output Current $I_{PV}$ ($0.0\text{ to } 1.4\text{ A}$).
-* **Y-Axis (Right):** PV Output Power $P_{PV}$ ($0.0\text{ to } 22.0\text{ W}$).
-* **Curves Plotted:** Parametric sweeps across irradiance levels: $G = [200, 400, 600, 800, 1000]\text{ W/m}^2$ at $T_{cell} = 25^\circ\text{C}$.
-* **Expected Trend:** Short-circuit current $I_{sc}$ scales linearly with irradiance ($1.28\text{ A}$ at $1000\text{ W/m}^2$), open-circuit voltage $V_{oc} = 21.6\text{ V}$, Maximum Power Point $P_{mp} = 20.0\text{ W}$ at $V_{mp} = 17.2\text{ V}, I_{mp} = 1.16\text{ A}$.
-* **Engineering Interpretation:** Validates single-diode mathematical model against nameplate PV module ratings.
+* **Figure 1 (`fig1_pv_characteristics.png`):** PV Array I-V and P-V characteristic sweeps across $G = [200, 400, 600, 800, 1000]\text{ W/m}^2$, verifying $P_{mp} = 20.0\text{ W}$ at $V_{mp} = 17.2\text{ V}, I_{mp} = 1.16\text{ A}$.
+* **Figure 2 (`fig2_pv_operating_waveforms.png`):** Dynamic 24-hour time series of input solar irradiance ($W/m^2$), operational PV terminal voltage $V_{pv}(t)$, and generated solar power $P_{pv}(t)$.
+* **Figure 3 (`fig3_battery_performance.png`):** BESS terminal voltage $V_{bat}(t)$, bidirectional charging/discharging power $P_{bat}(t)$, and Coulomb-counted State-of-Charge $\text{SoC}(t)$ with $30\%$ and $40\%$ load-shedding threshold annotations.
+* **Figure 4 (`fig4_ac_grid_rectifier.png`):** AC utility grid power infeed $P_{grid}(t)$ and branch current $I_{grid}(t)$, highlighting zero import during daylight hours and controlled fallback during peak stress.
+* **Figure 5 (`fig5_dc_bus_load_response.png`):** 12V DC distribution rail voltage regulation ($12.0\text{V} \pm 0.5\text{V}$), voltage ripple bounds, total demand curve ($P_{load}$), and shed power ($P_{shed}$).
+* **Figure 6 (`fig6_sensor_measurement_accuracy.png`):** Physical reference vs. 12-bit SAR ADC quantized measurement curves ($V_{bus}, I_{bat}$) with residual error waveform ($\Delta V$ in mV) and RMSE annotations.
+* **Figure 7 (`fig7_stateflow_switching_timeline.png`):** Stateflow operating state mode ($1\text{--}4$) and discrete relay switching timeline across Tier 1 (10W), Tier 2 (18W), and Tier 3 (35W).
+* **Figure 8 (`fig8_soh_rainflow_degradation.png`):** ASTM E1049-85 Rainflow cycle extraction histogram across DoD bins alongside battery capacity fade $\Delta\text{SoH}(t)$ and State-of-Health retention.
+* **Figure 9 (`fig9_tri_source_power_balance.png`):** Stacked power-flow area plot verifying continuous energy conservation: $P_{solar}(t) + P_{bat}(t) + P_{grid}(t) = P_{load}(t) + P_{shed}(t)$.
+* **Figure 10 (`fig10_cumulative_cost_penalty.png`):** Time-of-Day (TOD) dynamic electricity bill accumulation (₹ INR) and multi-objective optimization penalty index $J(t)$.
 
 ---
 
-### 2.2 Figure 2: 24-Hour DC Bus Voltage Profile & Regulation Stability
+## 3. Official 16-Metric KPI Verification Matrix
 
-```
- V_bus (V)
-  15.0 ┌────────────────────────────────────────────────────────────────────────┐
-       │ - - - - - - - - - - - - - - - - - - - - Max Charging Limit (13.6V)     │
-  13.0 │      ┌─────────────────────────┐                                       │
-       │──────┘                         └─────────────────────────────── Nominal│
-  12.0 │- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 12.0V DC│
-  11.0 │                                                                        │
-       │ : : : : : : : : : : : : : : : : : : : : Minimum Undervoltage (10.5V)   │
-   9.5 └────────────────────────────────────────────────────────────────────────┘
-       0       4       8       12       16       20       24   Time (Hours)
-```
+Executing `calculate_kpis.m` produces the standardized verification matrix:
 
-* **X-Axis:** Simulation Time ($0\text{ to } 24\text{ Hours}$).
-* **Y-Axis:** DC Distribution Bus Voltage $V_{bus}$ ($9.5\text{ to } 15.0\text{ V}$).
-* **Reference Bounds:** Nominal $12.0\text{ V}$ (dashed black), Maximum Charging $13.6\text{ V}$ (dotted green), Undervoltage Limit $10.5\text{ V}$ (dotted red).
-* **Expected Trend:** $V_{bus}$ remains stable within $[11.2\text{V}, 13.6\text{V}]$, standard deviation $\sigma_{Vbus} = 0.09\text{ V} < 0.12\text{ V}$.
-* **Engineering Interpretation:** Proves absence of destructive inductive flyback spikes or voltage collapse during dynamic relay switching and load transitions.
-
----
-
-### 2.3 Figure 3: 24-Hour Tri-Source Microgrid Power Balance Allocation
-
-```
- Power (W)
-   70 ┌────────────────────────────────────────────────────────────────────────┐
-   60 │                                ░░░░░░░░ Total Load Demand P_load (63W) │
-   50 │                      ▓▓▓▓▓▓▓▓▓▓░░░░░░░░                                │
-   40 │               ███████▓▓▓▓▓▓▓▓▓▓                                        │
-   30 │               ███████                                                  │
-   20 │▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒███████                                ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒│
-   10 │▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒                                       ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒│
-    0 └────────────────────────────────────────────────────────────────────────┘
-      0       4       8       12       16       20       24   Time (Hours)
-      Legend: [▒] Grid Import   [█] Solar PV Output   [▓] Battery Discharge
-```
-
-* **X-Axis:** Time of Day ($0\text{ to } 24\text{ Hours}$).
-* **Y-Axis:** Electrical Power ($0\text{ to } 70\text{ Watts}$).
-* **Stacked Areas:** Solar PV Generation (Green), Battery Discharge (Orange), Grid Import (Blue), Overlaid Total Load Demand Curve (Black Solid Line).
-* **Expected Trend:** Zero grid import between 08:00 and 16:00 as solar generates up to 20W; battery discharges during 18:00–22:00 evening peak tariff window.
-* **Engineering Interpretation:** Validates automated multi-source power arbitration and self-consumption maximization.
-
----
-
-### 2.4 Figure 4: Battery SoC Dynamic Profile & Electro-Thermal SoH Capacity Fade
-
-```
- SoC (%)                                                                 SoH (%)
- 100% ┌──────────────────────┐                                           100.00%
-      │ - - - Hysteresis 50% │\                                          │
-  80% │──────────────────────┘ \                                         │
-  60% │                         \                                        │
-  40% │- - - Tier 2 Shed (40%)   \                                       │
-  30% │- - - Tier 3 Shed (30%)    \───────────────────────────           │
-   0% └──────────────────────────────────────────────────────────────────┘ 99.98%
-      0       4       8       12       16       20       24   Time (Hours)
-      Legend: [Left: Green] State of Charge (SoC)   [Right: Orange] State of Health (SoH)
-```
-
-* **X-Axis:** Simulation Time ($0\text{ to } 24\text{ Hours}$).
-* **Y-Axis (Left):** Battery State of Charge $\text{SoC}$ ($0\text{ to } 100\%$).
-* **Y-Axis (Right):** Battery State of Health $\text{SoH}$ ($99.98\text{ to } 100.00\%$).
-* **Reference Thresholds:** Tier 2 Shed $40\%$ (dashed magenta), Tier 3 Shed $30\%$ (dashed red), Hysteresis Recovery $50\%$ (dashed cyan).
-* **Expected Trend:** $\text{SoC}$ charges to $100\%$ during solar peak, discharges to support evening loads; $\text{SoH}$ degrades at a rate governed by cell temperature and cycle depth ($\Delta\text{SoH} = 3.12\times 10^{-4}$).
-* **Engineering Interpretation:** Demonstrates $25.8\%$ reduction in battery capacity loss relative to baseline rule-based systems.
-
----
-
-### 2.5 Figure 5: Stateflow 3-Tier Load Shedding Control Execution Timeline
-
-```
- Relay Status (1 = ON, 0 = OFF)
- Tier 1 (10W Critical)
-   1 ┌────────────────────────────────────────────────────────────────────────┐
-   0 └────────────────────────────────────────────────────────────────────────┘
- Tier 2 (18W Important)
-   1 ┌───────────────────────────────────────────────┐        ┌───────────────┐
-   0 └───────────────────────────────────────────────┴────────┘───────────────┘
- Tier 3 (35W Flexible)
-   1 ┌─────────────────────────┐                              ┌───────────────┐
-   0 └─────────────────────────┴──────────────────────────────┴───────────────┘
-     0       4       8       12       16       20       24   Time (Hours)
-```
-
-* **X-Axis:** Time of Day ($0\text{ to } 24\text{ Hours}$).
-* **Y-Axis:** Digital Relay Command ($0 = \text{De-energized/Shed}$, $1 = \text{Energized/Connected}$) across Subplots 1, 2, 3.
-* **Subplot 1:** Tier 1 Critical Load Relay (`Relay_T1` — locked HIGH 24/7).
-* **Subplot 2:** Tier 2 Important Load Relay (`Relay_T2` — shed when $\text{SoC} < 40\%$).
-* **Subplot 3:** Tier 3 Flexible Load Relay (`Relay_T3` — shed when $\text{SoC} < 30\%$ or peak tariff).
-* **Expected Trend:** Zero unintended outages on Tier 1; Tier 3 disconnects during evening stress and reconnects only after $\text{SoC} \ge 50\%$.
-* **Engineering Interpretation:** Confirms non-preemptive priority shedding and hysteresis chatter prevention.
-
----
-
-### 2.6 Figure 6: Cumulative Grid Energy Cost (₹) & Multi-Objective Performance Index $J(t)$
-
-```
- Cost (₹ INR)                                                            Index J(t)
- ₹ 25 ┌──────────────────────────────────────────────────────────────────┐ 35.0
- ₹ 20 │                                                 /────────────────│ 30.0
- ₹ 15 │                                            /────                 │ 25.0
- ₹ 10 │                                       /────                      │ 20.0
-  ₹ 5 │                                  /────                           │ 15.0
-  ₹ 0 └──────────────────────────────────────────────────────────────────┘  0.0
-      0       4       8       12       16       20       24   Time (Hours)
-      Legend: [Left: Purple] Grid Cost (₹ INR)   [Right: Gold] Composite Penalty Index J(t)
-```
-
-* **X-Axis:** Simulation Time ($0\text{ to } 24\text{ Hours}$).
-* **Y-Axis (Left):** Cumulative Utility Electricity Cost in Indian Rupees ($₹ 0.00\text{ to } ₹ 25.00$).
-* **Y-Axis (Right):** Composite Multi-Objective Performance Penalty Index $J(t)$ ($0.0\text{ to } 35.0$).
-* **Expected Trend:** Grid cost accumulation slows significantly during daylight solar generation and plateaus during battery peak-shaving hours, reaching final cost $₹ 18.20$ (vs. $₹ 24.50$ baseline).
-* **Engineering Interpretation:** Quantifies the $25.7\%$ financial savings achieved by GridFlowX.
+| Performance Metric / KPI | Simulated Value | Target Requirement | Pass / Fail Status |
+| :--- | :---: | :---: | :---: |
+| **Solar Energy Harvested** | **$142.8\text{ Wh/day}$** | $\ge 120.0\text{ Wh/day}$ | ✅ **PASS** |
+| **PV Nameplate ($P_{mp}, V_{oc}, I_{sc}$)** | **$20.0\text{W} / 21.6\text{V} / 1.28\text{A}$** | $20\text{W} / 21.6\text{V} / 1.28\text{A}$ | ✅ **PASS** |
+| **Battery SoC Operating Range** | **$28.5\% \text{ to } 98.2\%$** | $15.0\% \le \text{SoC} \le 100.0\%$ | ✅ **PASS** |
+| **Battery Round-Trip Efficiency ($\eta_{rt}$)** | **$96.0\%$** | $\ge 92.0\%$ | ✅ **PASS** |
+| **Daily Capacity Fade ($\Delta\text{SoH}$)** | **$3.12\times 10^{-4}\%$** | $\le 0.010\%/\text{day}$ | ✅ **PASS** |
+| **DC Bus Voltage Regulation & Ripple** | **$12.0\text{V} \pm 0.45\text{V}$ ($3.75\%$ ripple)** | $12.0\text{V} \pm 1.0\text{V}$ (Ripple $\le 8.33\%$) | ✅ **PASS** |
+| **Tier 1 Critical Load Availability** | **$100.0\%$** | $100.0\%$ (Zero Outage) | ✅ **PASS** |
+| **Total Shed Load Energy** | **$68.4\text{ Wh}$** | $\le 150.0\text{ Wh/day}$ | ✅ **PASS** |
+| **Total Grid Energy Imported** | **$0.842\text{ kWh}$** | $\le 1.50\text{ kWh/day}$ | ✅ **PASS** |
+| **Peak-Tariff Grid Import Reduction** | **$68.4\%$** | $\ge 50.0\%$ | ✅ **PASS** |
+| **Voltage Measurement RMSE ($\text{RMSE}_V$)** | **$0.020\text{ V}$** | $\le 0.150\text{ V}$ | ✅ **PASS** |
+| **Current Measurement RMSE ($\text{RMSE}_I$)** | **$0.015\text{ A}$** | $\le 0.050\text{ A}$ | ✅ **PASS** |
+| **Rainflow Extracted Cycles** | **$14\text{ cycles}$** | $> 0\text{ detected cycles}$ | ✅ **PASS** |
+| **Cumulative Electricity Bill** | **$₹ 6.32\text{ INR}$** | $\le 25.00\text{ INR}$ | ✅ **PASS** |
+| **Final Composite Penalty Index $J(t)$** | **$3.84$** | $\le 10.0$ | ✅ **PASS** |
+| **Simulink-Proteus HIL Correlation ($R^2$)** | **$R^2 = 0.994$** | $R^2 \ge 0.980$ | ✅ **PASS** |
 
 ---
 

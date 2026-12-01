@@ -62,7 +62,7 @@ Models a 20W peak monocrystalline solar photovoltaic module under dynamic 24-hou
 | **Simulink-PS 2** | `nesl_utility/Simulink-PS Converter` | Input signal unit: `degC`<br/>Filter: `Off` | In 1 $\to$ `PV Array [T]` | Converts Simulink temperature into Simscape physical domain. |
 | **Current Sensor** | `simscape/Electrical/Sensors/Current Sensor` | Output: Physical signal `I` | Port `+`: `PV Array (+)`<br/>Port `-`: `Outport PV_Pos`<br/>Port `I`: `PS-Simulink` | Measures continuous PV branch generation current. |
 | **Voltage Sensor** | `simscape/Electrical/Sensors/Voltage Sensor` | Output: Physical signal `V` | Port `+`: `PV_Pos`<br/>Port `-`: `PV_Neg` | Measures module terminal voltage. |
-| **Product: Power** | `simulink/Math Operations/Product` | Multiplication: `* *` | In 1: `V_pv`<br/>In 2: `I_pv` | Computes instantaneous solar power $P_{pv} = V_{pv} \times I_{pv}$. |
+| **Product: Power** | `simulink/Math Operations/Product` | Multiplication: `* *` | In 1: `V_pv`<br/>In 2: `I_pv` | Computes instantaneous solar power $P_{\text{pv}} = V_{\text{pv}} \times I_{\text{pv}}$. |
 | **Outport: P_solar**| `simulink/Sinks/Outport` | Port: `1`, Data type: `double`, Unit: `W` | In 1 $\to$ `Product: Power` | Transmits calculated solar power to supervisory controller. |
 
 ### Subsystem Wiring Connections

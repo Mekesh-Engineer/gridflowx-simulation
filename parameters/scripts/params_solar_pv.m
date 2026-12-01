@@ -21,15 +21,25 @@ PV.R_s_cell    = PV.R_s_module / PV.N_cells_s; % ~0.00778 Ohms/cell
 PV.T_ref_C     = 25.0;             % STC reference temperature (degC)
 PV.G_ref       = 1000.0;           % STC reference irradiance (W/m^2)
 PV.Diode_n     = 1.30;             % Diode ideality quality factor
+PV.a           = 1.7536;           % Calibrated diode thermal parameter (V)
+PV.Rs          = 0.2147;           % Calibrated module series resistance (Ohms)
+PV.I0          = 5.7265e-06;       % Calibrated saturation current (A)
 
-% 2. 24-Hour Diurnal Solar Irradiance Profile Generation
-t_sim   = (0:1.0:86400)';          % 24 hours at 1-second resolution
+% 2. 24-Hour Diurnal Solar Irradiance Profile Generation (Mapped to 84.6 s)
+T_stop = 84.6;                     % Base simulation stop time (s)
+if exist('SIM_CFG', 'var') && isfield(SIM_CFG, 'StopTime')
+    T_stop = SIM_CFG.StopTime;
+end
+
+t_sim   = linspace(0, T_stop, 1441)'; % High resolution time vector
 G_peak  = 1000.0;                  % Solar noon peak (W/m^2)
-t_noon  = 43200.0;                 % 12:00:00 PM (seconds)
-sigma   = 10800.0;                 % Daylight spread standard deviation (3 hours)
+t_noon  = T_stop * (12.0 / 24.0);  % 12:00:00 PM (42.3 s)
+t_dawn  = T_stop * (6.0 / 24.0);   % 06:00:00 AM (21.15 s)
+t_dusk  = T_stop * (18.0 / 24.0);  % 06:00:00 PM (63.45 s)
+sigma   = T_stop * (3.0 / 24.0);   % Daylight spread standard deviation (10.575 s)
 
 irr_curve = G_peak * exp(-((t_sim - t_noon).^2) / (2 * sigma^2));
-irr_curve(t_sim < 21600 | t_sim > 64800) = 0.0; % Zero flux before 6 AM / after 6 PM
+irr_curve(t_sim < t_dawn | t_sim > t_dusk) = 0.0; % Zero flux before 6 AM / after 6 PM
 
 % Format required by Simulink 'From Workspace' block: [Time, Data]
 Irradiance_Profile_Data = [t_sim, max(0.0, irr_curve)];
@@ -38,5 +48,5 @@ Irradiance_Profile_Data = [t_sim, max(0.0, irr_curve)];
 assignin('base', 'PV', PV);
 assignin('base', 'Irradiance_Profile_Data', Irradiance_Profile_Data);
 
-fprintf('Subsystem 1 Workspace Configured: 20W Array (Voc=%.1fV, Isc=%.2fA, Ns=%d)\n', ...
-    PV.V_oc, PV.I_sc, PV.N_cells_s);
+fprintf('Subsystem 1 Workspace Configured: 20W Array (Voc=%.1fV, Isc=%.2fA, Ns=%d, Tstop=%.1fs)\n', ...
+    PV.V_oc, PV.I_sc, PV.N_cells_s, T_stop);
